@@ -31,5 +31,10 @@
     "vite": "^8.3.8",
     "vitest": "^5.1.1"
   },
+  "pi": {
+    "extensions": [
+      "./packages/adr/index.ts"
+    ]
+  },
   "packageManager": "pnpm@11.20.0"
 }
