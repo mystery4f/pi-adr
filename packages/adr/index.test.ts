@@ -169,4 +169,25 @@ describe('before_agent_start', () => {
     handler({ systemPromptOptions: { sections } }, { cwd: root });
     expect(sections.decision_records).toContain('docs/decisions/0001-first.md');
   });
+
+  it('does not call getSettings while the extension loads', async () => {
+    const { default: extension } = await import('./index.js');
+    let handler!: Handler;
+    let loading = true;
+    const pi: Record<string, unknown> = {
+      on: (_name: string, fn: Handler) => (handler = fn),
+      getSettings: () => {
+        if (loading) throw new Error('Extension runtime not initialized.');
+        return {};
+      },
+    };
+    expect(() => extension(pi as never)).not.toThrow();
+    loading = false;
+    const root = mkdtempSync(join(tmpdir(), 'adr-'));
+    mkdirSync(join(root, 'docs', 'decisions'), { recursive: true });
+    writeFileSync(join(root, 'docs', 'decisions', '0001-first.md'), '');
+    const sections: Record<string, string> = {};
+    handler({ systemPromptOptions: { sections } }, { cwd: root });
+    expect(sections.decision_records.replace(/\\/g, '/')).toContain('docs/decisions/0001-first.md');
+  });
 });

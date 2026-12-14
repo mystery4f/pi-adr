@@ -73,13 +73,13 @@ const framing = (adrDir: string) => `## Decision records
 This repo has ADRs in ${adrDir.replace(/\\/g, '/')}/. These are settled decisions: read the relevant file before proposing or changing anything it touches, and do not contravene one without asking, unless the user explicitly overrides.`;
 
 export default function (pi: ExtensionAPI) {
-  // `getSettings` arrived in pi 0.99; older versions keep the default directory
-  // instead of failing to load (peer range still starts at 0.86).
-  const settings = typeof pi.getSettings === 'function' ? pi.getSettings() : undefined;
-  const adrDir = readAdrDir(settings);
+  // `getSettings` arrived in pi 0.99, but during extension loading it is a stub
+  // that throws "Extension runtime not initialized" — read it per prompt instead.
   // A named prompt section lets pi record a small transcript delta (cache-friendly)
   // instead of replacing the whole system prompt every run.
   pi.on('before_agent_start', (event, ctx) => {
+    const settings = typeof pi.getSettings === 'function' ? pi.getSettings() : undefined;
+    const adrDir = readAdrDir(settings);
     const dir = findAdrDir(ctx.cwd, adrDir);
     const adrs = dir ? listAdrs(dir) : [];
     const { sections } = event.systemPromptOptions;

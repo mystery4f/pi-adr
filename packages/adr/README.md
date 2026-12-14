@@ -22,7 +22,7 @@ The ADR directory is `adr.dir` in `settings.json` — global (`~/.pi/agent/setti
 
 - A relative path is resolved under each ancestor of cwd, so `docs/adr` matches `docs/adr/` beside the repo root; an absolute path is probed as-is.
 - A missing, empty, or non-string value falls back to `docs/decisions`.
-- Reading settings needs `pi.getSettings()`, which arrived in pi 0.99. On older pi the setting is ignored and `docs/decisions/` is used; the package loads either way.
+- Reading settings needs `pi.getSettings()`, which arrived in pi 0.99. It is read when the prompt is built, never at load time, because pi's action methods throw until the extension runtime binds. On older pi the setting is ignored and `docs/decisions/` is used; the package loads either way.
 
 ## Conventions
 
